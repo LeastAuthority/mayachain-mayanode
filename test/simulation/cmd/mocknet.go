@@ -381,8 +381,52 @@ func waitForMasterFunding(master *Account, chain common.Chain, timeout time.Dura
 }
 
 func fundUserChainAccounts(master *Account, users []*Account, chain common.Chain, amount sdk.Uint) {
+	// ZEC: zebra mines regtest blocks slowly, so user funding can race ahead of coinbase
+	// maturity (100 blocks) and be rejected with "immature transparent coinbase spend",
+	// silently leaving users unfunded. Gate funding on the master having enough *mature*
+	// coinbase balance to cover every user (plus headroom for fees/change).
+	if chain.Equals(common.ZECChain) && len(users) > 0 {
+		perUser := amount.Add(sdk.NewUint(common.One)) // +1 ZEC headroom per user for fees/change
+		required := perUser.MulUint64(uint64(len(users)))
+		waitForZECMaturity(master, required, 15*time.Minute)
+	}
 	for _, user := range users {
 		fundUserChainAccount(master, user, chain, amount)
+	}
+}
+
+// waitForZECMaturity blocks until the ZEC master/faucet has accumulated enough mature
+// (spendable) coinbase balance to fund all users. See fundUserChainAccounts for why this
+// is needed under zebra's slow regtest mining.
+func waitForZECMaturity(master *Account, required sdk.Uint, timeout time.Duration) {
+	client, ok := master.ChainClients[common.ZECChain]
+	if !ok {
+		log.Warn().Msg("no ZEC chain client for master, skipping ZEC maturity wait")
+		return
+	}
+	zecClient, ok := client.(*utxo.Client)
+	if !ok {
+		log.Warn().Msg("master ZEC client is not a *utxo.Client, skipping ZEC maturity wait")
+		return
+	}
+
+	log.Info().Stringer("need", required).Msg("waiting for ZEC master mature coinbase balance")
+	deadline := time.Now().Add(timeout)
+	for {
+		mature, err := zecClient.GetMatureZECBalance()
+		switch {
+		case err != nil:
+			log.Debug().Err(err).Msg("failed to get ZEC mature balance; retrying")
+		case sdk.NewUint(mature).GTE(required):
+			log.Info().Uint64("have", mature).Stringer("need", required).Msg("ZEC master mature coinbase balance ready")
+			return
+		default:
+			log.Info().Uint64("have", mature).Stringer("need", required).Msg("waiting for ZEC coinbase maturity")
+		}
+		if time.Now().After(deadline) {
+			log.Fatal().Stringer("need", required).Msg("timed out waiting for ZEC coinbase maturity")
+		}
+		time.Sleep(5 * time.Second)
 	}
 }
 

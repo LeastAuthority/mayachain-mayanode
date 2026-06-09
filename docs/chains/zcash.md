@@ -423,17 +423,17 @@ directly (no Maya fork). Production images come from the node-launcher
 Helm chart (`mayachain/devops/node-launcher` → `zebra-daemon/values.yaml`);
 dev/test docker-compose files pin the tag inline.
 
-Since `chain/zec/src/network.rs` hardcodes regtest NU6.1 activation
-at height 4 and zcash-js hardcodes the NU6.1 branch id
+Since `chain/zec/src/network.rs` hardcodes regtest NU6.2 activation
+at height 5 and zcash-js hardcodes the NU6.2 branch id
 (`chain/zec/js/src/builder.ts`), the regtest configs must actually
-activate NU6.1 — not skip it. Zebra 4.x enforces ZIP-271 at the
+activate NU6.1 before NU6.2 — not skip it. Zebra enforces ZIP-271 at the
 NU6.1 activation block: the coinbase must pay a declared
 `lockbox_disbursements` entry funded from the NU6 deferred pool. The
 configs in `build/docker/mocknet/zec/start-zebra.sh`,
 `chain/zec/js/regtest-setup.sh`, and `chain/zec/go/docker-regtest-setup.sh`
 therefore add a short NU6 funding stream with a `Deferred` recipient
 (block 3 only, 12/100 numerator) and a matching lockbox disbursement
-at block 4. See the comments in those files.
+at block 4, then activate NU6.2 at block 5. See the comments in those files.
 
 Cookie auth is disabled in the regtest/mocknet setup so bifrost can
 authenticate via basic auth.

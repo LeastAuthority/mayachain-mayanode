@@ -85,7 +85,7 @@ func (s ZecSuite) TestRustFunctions(c *C) {
 	c.Assert(err, IsNil)
 
 	// test ComputeTxid
-	expectedTxid := "faada2148855b8f6ee60915839bd5fd380ceaad800cf5a45af32ac48ce5a98b8"
+	expectedTxid := "12b9017b028818964c5d5d9f31696277282313707c464fc652f6a3bd8c5be44a"
 	ptx := testPtx
 	var gotTxid string
 	gotTxid, err = zec.ComputeTxid(pubKeyBytes, ptx, zec.NetworkRegtest)
@@ -93,7 +93,7 @@ func (s ZecSuite) TestRustFunctions(c *C) {
 	c.Assert(gotTxid, Equals, expectedTxid)
 
 	// test BuildPtx
-	expectedSigHash := "cf8365a69d9f4e50f0beaa07272390cfefecc7f6f9e1c241cc73a6aa2c9435df"
+	expectedSigHash := "7a7b2529aef08e76145239fac16e9aaa4203410ce15c8106b752c8ed1d2bc29b"
 	ptx = testPtx
 	ptx, err = zec.BuildPtx(pubKeyBytes, ptx, zec.NetworkRegtest)
 	c.Assert(err, IsNil)
@@ -110,7 +110,7 @@ func (s ZecSuite) TestRustFunctions(c *C) {
 	var tx []byte
 	tx, err = zec.ApplySignatures(pubKeyBytes, ptx, [][]byte{signature}, zec.NetworkRegtest)
 	c.Assert(err, IsNil)
-	expectedTx := "050000800a27a726f04dec4d00000000d300000001d9cff0f746eae15e3f59eb448f1e0d95785ce7f213a26922ba5168407970a3ea000000006a47304402206ea4f76097f5825243b12d613ae969e103e053486a5c853760d0034b2abbc74b02200c17808508d1ca118b565e2ea9fbb8eb6e76a200d5a61f7264be4988ba8880ee01210390fe79d1719ab60369c9e710739aefb9d7db411733aa711b467b60232f47d81fffffffff0264000000000000001976a9148beeab42389192446176efebc352684fc6a095fa88ac8c076859000000001976a91422db56f1d0f603ca56d85c2cb7b65d18c2802d1488ac000000"
+	expectedTx := "050000800a27a72630f3375400000000d300000001d9cff0f746eae15e3f59eb448f1e0d95785ce7f213a26922ba5168407970a3ea000000006a47304402207b986a90672c9a3c2c07d766e6e97c449229ebba4ee52fdb8e15f5caeebf94d402202737acabb603b3cc7e0b5bbf3b9c06814845f1cc939c6a39342f82fa4efd718c01210390fe79d1719ab60369c9e710739aefb9d7db411733aa711b467b60232f47d81fffffffff0264000000000000001976a9148beeab42389192446176efebc352684fc6a095fa88ac8c076859000000001976a91422db56f1d0f603ca56d85c2cb7b65d18c2802d1488ac000000"
 	c.Assert(hex.EncodeToString(tx), Equals, expectedTx)
 }
 

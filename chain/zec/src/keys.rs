@@ -12,7 +12,7 @@ use zcash_address::unified::{self, Container, Encoding as _};
 use zcash_keys::address::{Address as KeysAddress, UnifiedAddress};
 use zcash_keys::encoding::AddressCodec;
 use zcash_keys::keys::{UnifiedFullViewingKey, UnifiedIncomingViewingKey, UnifiedSpendingKey};
-use zcash_primitives::zip32::AccountId;
+use zip32::AccountId;
 use zcash_protocol::consensus::{BranchId as ZcashBranchId, Parameters};
 use zcash_transparent::address::TransparentAddress;
 use zcash_transparent::keys::{AccountPrivKey, NonHardenedChildIndex};
@@ -31,6 +31,7 @@ pub enum BranchId {
     NU5,
     NU6,
     NU6_1,
+    NU6_2,
 }
 
 // Use the UDL-generated enum `BranchId` (same module as your other UDL types)
@@ -46,6 +47,7 @@ impl From<BranchId> for ZcashBranchId {
             BranchId::NU5 => Z::Nu5,
             BranchId::NU6 => Z::Nu6,
             BranchId::NU6_1 => Z::Nu6_1,
+            BranchId::NU6_2 => Z::Nu6_2,
         }
     }
 }
@@ -600,7 +602,7 @@ mod tests {
     use super::*;
     use crate::network::Network;
     use bip32::{ChildNumber, ExtendedPrivateKey, PrivateKey};
-    use zcash_primitives::zip32::AccountId;
+    use zip32::AccountId;
     use hex;
     use zcash_protocol::consensus::NetworkConstants;
     use secp256k1::SecretKey;

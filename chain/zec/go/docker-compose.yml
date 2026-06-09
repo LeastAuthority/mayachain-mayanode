@@ -1,6 +1,6 @@
 services:
   zebra-regtest:
-    image: zfnd/zebra:4.3.1
+    image: zfnd/zebra:5.0.0
     container_name: zebra-regtest-shielded-e2e
     ports:
       - "18232:18232" # RPC port for regtest

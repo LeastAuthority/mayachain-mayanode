@@ -8,7 +8,7 @@ use zcash_address::unified::Typecode;
 use zcash_keys::address::{Address, UnifiedAddress};
 use zcash_keys::encoding::AddressCodec;
 use crate::keys::derive_unified_address_components;
-use zcash_primitives::consensus::Parameters;
+use zcash_protocol::consensus::Parameters;
 
 bitflags! {
     /// A set of flags describing the components found in a Unified Address.

@@ -22,6 +22,11 @@ cache_dir = "${ZEBRA_CACHE_DIR}"
 NU5 = 2
 NU6 = 3
 "NU6.1" = 4
+# NU6.2 (the emergency Orchard circuit soundness fix) re-enables Orchard with the
+# corrected halo2 circuit. It introduces no new funding streams or lockbox
+# disbursements, so it only needs an activation height. Must match the Regtest
+# LocalNetwork in chain/zec (nu6_2 = height 5) so mayanode and zebra agree.
+"NU6.2" = 5
 
 # Zebra 4.x enforces ZIP-271: the NU6.1 activation block must contain a
 # coinbase output paying out of the NU6 deferred (lockbox) pool. We feed

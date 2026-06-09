@@ -798,7 +798,7 @@ pub fn test_transparent_orchard_transparent_flow() -> Result<(), Box<dyn std::er
     use zcash_keys::keys::ReceiverRequirement;
     use zcash_keys::keys::UnifiedAddressRequest;
     use zcash_keys::keys::UnifiedSpendingKey;
-    use zcash_primitives::zip32::AccountId;
+    use zip32::AccountId;
 
     // ---- Init + config ----
     let network = Network::Regtest;

@@ -1545,6 +1545,7 @@ const (
 	BranchIdNu5        BranchId = 6
 	BranchIdNu6        BranchId = 7
 	BranchIdNu61       BranchId = 8
+	BranchIdNu62       BranchId = 9
 )
 
 type FfiConverterTypeBranchId struct{}

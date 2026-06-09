@@ -48,8 +48,8 @@ impl<E: std::fmt::Display> From<zcash_primitives::transaction::builder::Error<E>
     }
 }
 
-impl From<zcash_primitives::zip32::TryFromIntError> for ZecError {
-    fn from(e: zcash_primitives::zip32::TryFromIntError) -> Self {
+impl From<zip32::TryFromIntError> for ZecError {
+    fn from(e: zip32::TryFromIntError) -> Self {
         ZecError::GenericError(e.to_string())
     }
 }

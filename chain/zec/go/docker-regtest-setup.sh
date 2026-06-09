@@ -24,9 +24,10 @@ cache_dir = "${ZEBRA_CACHE_DIR}"
 NU5 = 2
 NU6 = 3
 "NU6.1" = 4
+"NU6.2" = 5
 
 # See build/docker/mocknet/zec/start-zebra.sh for why these funding
-# streams + lockbox disbursements are required on zebra 4.x.
+# streams + lockbox disbursements are required.
 [[network.testnet_parameters.funding_streams]]
 [network.testnet_parameters.funding_streams.height_range]
 start = 3

@@ -150,13 +150,22 @@ pub fn build_ptx(
         // For P2PKH, the script_code is the script without the leading byte (length) and
         // the two trailing bytes (CHECKSIG). This might vary depending on script type.
         // For now, use the full script for both.
+        let transparent_bundle = unauthed_tx.transparent_bundle().ok_or_else(|| {
+            ZecError::GenericError(
+                "transaction is missing a transparent bundle for sighash computation".into(),
+            )
+        })?;
         let transparent_input_data = TransparentSignableInputData::from_parts(
+            transparent_bundle,
             SighashType::ALL, // Use SIGHASH_ALL constant to sign all inputs and outputs
             index,
             &script, // script_code (this is the script being executed)
             &script, // script_pubkey (for validation)
             value,
-        );
+        )
+        .map_err(|e| {
+            ZecError::GenericError(format!("Invalid transparent input index {index}: {e:?}"))
+        })?;
 
         // Get the sighash - this needs to match what the signer expects
         let sighash = signature_hash(
@@ -420,7 +429,7 @@ fn build_unauthorized_tx(
         ));
         let coin = TxOut::new(value, script_pubkey);
         tbuilder
-            .add_input(pk, op, coin)
+            .add_p2pkh_input(pk, op, coin)
             .map_err(|e| ZecError::GenericError(format!("Failed to add transparent input: {e}")))?;
     }
 
@@ -750,11 +759,18 @@ mod tests {
         let mnemonic = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
         let account = derive_account_from_mnemonic(mnemonic.to_string(), network).unwrap();
 
+        // Derive the UTXO's script_pubkey from the account's own transparent address so it is a
+        // well-formed P2PKH script whose hash matches `account.public_key`. The previous
+        // hard-coded value had a 21-byte hash (an invalid P2PKH script) and was only accepted
+        // because the pre-NU6.2 transparent builder did not validate input scripts; the new
+        // `add_p2pkh_input` parses and validates them.
+        let utxo_script = transparent_script(account.transparent.clone(), network)?;
+
         // Create a realistic T->Sapling transaction
         let mock_utxo = UTXO {
             txid: "1111111111111111111111111111111111111111111111111111111111111111".to_string(),
             vout: 0,
-            script: "76a914389ffce9cd9ae88dcc0631e88a821ffdbe9bfe261588ac".to_string(),
+            script: utxo_script,
             value: 1_000_000_000,
             height: 100,
         };

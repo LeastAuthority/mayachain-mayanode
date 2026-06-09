@@ -45,37 +45,39 @@ sha2 = "0.10"
 ripemd = "0.1"
 
 
-zcash_keys = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c", features = [
+zcash_keys = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285", features = [
   "test-dependencies",
   "transparent-inputs",
   "sapling",
   "orchard",
 ] }
-zcash_protocol = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c", features = [
+zcash_protocol = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285", features = [
   "local-consensus",
 ] }
-zcash_client_backend = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c", features = [
+zcash_client_backend = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285", features = [
+  "orchard",
   "transparent-inputs",
 ] }
-zcash_primitives = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c", features = [
+zcash_primitives = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285", features = [
   "transparent-inputs",
 ] }
-zcash_proofs = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c", features = [
+zcash_proofs = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285", features = [
   "download-params",
 ] }
-zcash_transparent = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c", features = [
+zcash_transparent = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285", features = [
   "transparent-inputs",
 ] }
-zcash_address = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c" }
-zcash_encoding = { git = "https://github.com/zcash/librustzcash.git", rev = "9e0a6dac5d99a94de73f2f30078ff993ebeccd0c" }
-zcash_note_encryption = "0.4"
-zcash_script = "0.4"
+zcash_address = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285" }
+zcash_encoding = { git = "https://github.com/zcash/librustzcash.git", rev = "8766e0532a793516c27ad2f838bccfbb24d47285" }
+zcash_note_encryption = "0.4.1"
+zcash_script = "0.4.3"
+zip32 = "0.2.1"
 uniffi_bindgen = "0.29.4"
 
-sapling = { package = "sapling-crypto", version = "0.5", default-features = false, features = [
+sapling = { package = "sapling-crypto", version = "0.7", default-features = false, features = [
   "circuit",
 ] }
-orchard = { version = "0.11", default-features = false, features = ["circuit"] }
+orchard = { version = "0.14", default-features = false, features = ["circuit"] }
 jubjub = "0.10"
 
 [lints.rust]

@@ -232,6 +232,38 @@ func (c *Client) GetAccount(pk *common.PubKey) (*common.Account, error) {
 	}
 }
 
+// CoinbaseMaturity is the number of confirmations a coinbase output requires before
+// it can be spent (Zcash consensus rule). In the mocknet the master/faucet is the
+// miner, so all of its UTXOs are coinbases.
+const CoinbaseMaturity = 100
+
+// GetMatureZECBalance returns the client's spendable ZEC balance, excluding coinbase
+// outputs that have not yet reached coinbase maturity. zebra mines regtest blocks
+// slowly, so user funding can otherwise race ahead of maturity and be rejected with
+// "immature transparent coinbase spend". getaddressbalance/GetAccount include
+// immature coinbases, so they cannot be used to gate spendability.
+func (c *Client) GetMatureZECBalance() (uint64, error) {
+	if !c.chain.Equals(common.ZECChain) {
+		return 0, fmt.Errorf("GetMatureZECBalance is only supported for ZEC")
+	}
+	utxos, err := c.zecClient.GetAddressUTXOs(c.getAddress().String())
+	if err != nil {
+		return 0, fmt.Errorf("fail to get ZEC utxos: %w", err)
+	}
+	tip, err := c.zecClient.GetLatestHeight()
+	if err != nil {
+		return 0, fmt.Errorf("fail to get ZEC height: %w", err)
+	}
+	var mature uint64
+	for _, u := range utxos {
+		// A coinbase created at height H becomes spendable once tip >= H + CoinbaseMaturity.
+		if tip-u.Height >= CoinbaseMaturity {
+			mature += uint64(u.Value)
+		}
+	}
+	return mature, nil
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////
 // SignTx
 ////////////////////////////////////////////////////////////////////////////////////////

@@ -7,14 +7,12 @@ use rand_core::OsRng;
 use zcash_keys::address::Address;
 use zcash_keys::encoding::AddressCodec;
 use zcash_keys::keys::UnifiedSpendingKey;
-use zcash_primitives::{
-    transaction::{
-        builder::{BuildConfig, Builder as TxBuilder},
-        fees::zip317,
-        Transaction,
-    },
-    zip32::AccountId,
+use zcash_primitives::transaction::{
+    builder::{BuildConfig, Builder as TxBuilder},
+    fees::zip317,
+    Transaction,
 };
+use zip32::AccountId;
 use zcash_proofs::prover::LocalTxProver;
 use zcash_protocol::{
     consensus::{BlockHeight, BranchId as ZcashBranchId, Parameters},
@@ -400,7 +398,12 @@ pub fn send_orchard_shielded_memo(
         &to_taddr,
         Zatoshis::from_u64(1).map_err(|_| ZecError::GenericError("bad amount".into()))?,
     )?;
-    b1.add_orchard_output::<Infallible>(None, orchard_recipient.clone(), 0, memo_bytes.clone())?;
+    b1.add_orchard_output::<Infallible>(
+        None,
+        orchard_recipient.clone(),
+        Zatoshis::ZERO,
+        memo_bytes.clone(),
+    )?;
 
     let fee = b1.get_fee(&fee_rule)?;
     let amt = total_in
@@ -426,7 +429,7 @@ pub fn send_orchard_shielded_memo(
     let z = Zatoshis::from_u64(amt)
         .map_err(|_| ZecError::GenericError("amount out of range".into()))?;
     b2.add_transparent_output(&to_taddr, z)?;
-    b2.add_orchard_output::<Infallible>(None, orchard_recipient, 0, memo_bytes)?;
+    b2.add_orchard_output::<Infallible>(None, orchard_recipient, Zatoshis::ZERO, memo_bytes)?;
 
     let prover = LocalTxProver::with_default_location()
         .ok_or_else(|| ZecError::GenericError("could not load proving keys".into()))?;

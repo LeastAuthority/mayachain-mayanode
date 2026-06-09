@@ -46,10 +46,11 @@ type ZECShieldedSendActor struct {
 	uaDestAddr     string // this can't be common.Address because it may be UA inbound without transparent part which we don't support in common.Address
 	useLegacyMemo  bool
 
-	fromBalance cosmos.Uint
-	sendAmount  cosmos.Uint
-	txID        string
-	vtx         *btcjson.TxRawResult
+	fromBalance   cosmos.Uint
+	sendAmount    cosmos.Uint
+	shieldingTxID string
+	txID          string
+	vtx           *btcjson.TxRawResult
 }
 
 func NewZECShieldedSendActor(zecAddressKind zec.AddressKind) *Actor {
@@ -170,48 +171,52 @@ func (a *ZECShieldedSendActor) acquireUser(config *OpConfig) OpResult {
 }
 
 func (a *ZECShieldedSendActor) sendToShielded(config *OpConfig) OpResult {
-	// send from the user's zec transparent address to the shielded address
-	amountToShielded := a.sendAmount.AddUint64(a.maxFee * 3)
-	shieldedAddr, err := a.account.GetZECAddress(a.zecAddressKind)
-	if err != nil {
-		a.Log().Error().Err(err).Msg("fail to get ZEC shielded address")
-	}
-
-	var memo string
-	memo, err = a.memoBuilder()
-	// Skip simulation if the final memo would be too long
-	if err != nil {
-		a.account.Release()
-		if isMemoExceedsMaxChainMemoSizeError(err) {
-			return OpResult{Finish: true}
+	if a.shieldingTxID == "" {
+		// send from the user's zec transparent address to the shielded address
+		amountToShielded := a.sendAmount.AddUint64(a.maxFee * 3)
+		shieldedAddr, err := a.account.GetZECAddress(a.zecAddressKind)
+		if err != nil {
+			a.Log().Error().Err(err).Msg("fail to get ZEC shielded address")
 		}
-		return OpResult{Error: err, Finish: true}
-	}
 
-	// create tx out
-	tx := SimTx{
-		Chain:     common.ZECChain,
-		ToAddress: shieldedAddr,
-		Coin:      common.NewCoin(common.ZECAsset, amountToShielded),
-		Memo:      memo,
-	}
-
-	a.txID = a.sendTx(tx)
-	if a.txID == "" {
-		return OpResult{
-			Continue: false,
+		var memo string
+		memo, err = a.memoBuilder()
+		// Skip simulation if the final memo would be too long
+		if err != nil {
+			a.account.Release()
+			if isMemoExceedsMaxChainMemoSizeError(err) {
+				return OpResult{Finish: true}
+			}
+			return OpResult{Error: err, Finish: true}
 		}
-	}
 
-	a.Log().Info().Str("txid", a.txID).Msg("broadcasted T->Z shield tx")
+		// create tx out
+		tx := SimTx{
+			Chain:     common.ZECChain,
+			ToAddress: shieldedAddr,
+			Coin:      common.NewCoin(common.ZECAsset, amountToShielded),
+			Memo:      memo,
+		}
+
+		a.shieldingTxID = a.sendTx(tx)
+		if a.shieldingTxID == "" {
+			return OpResult{
+				Continue: false,
+			}
+		}
+
+		a.Log().Info().Str("txid", a.shieldingTxID).Msg("broadcasted T->Z shield tx")
+	}
 
 	// Ensure the shielding tx is MINED (so we have a stable anchor)
-	a.vtx, err = a.ensureMined(a.txID)
+	var err error
+	a.vtx, err = a.ensureMined(a.shieldingTxID)
 	if err != nil {
 		a.Log().Error().Err(err).Msg("T->Z ensureMined failed")
 		return OpResult{Continue: false}
 	}
 
+	amountToShielded := a.sendAmount.AddUint64(a.maxFee * 3)
 	a.Log().Debug().Msgf("T balance after sending to Shielded: %s, Expected: [%s]", a.getZecBalance(), a.fromBalance.Sub(amountToShielded))
 
 	return OpResult{
@@ -233,6 +238,15 @@ func (a *ZECShieldedSendActor) sendFromShieldedToTransparent(config *OpConfig) O
 
 // uses a.tDestAddr as destination transparent address
 func (a *ZECShieldedSendActor) sendFromSaplingToTransparent(config *OpConfig) OpResult {
+	if a.txID != "" {
+		_, err := a.ensureMined(a.txID)
+		if err != nil {
+			a.Log().Error().Err(err).Msg("Z->T back tx ensureMined failed")
+			return OpResult{Continue: false}
+		}
+		return OpResult{Continue: true}
+	}
+
 	// Shielding tx should be already MINED (so we have a stable anchor)
 	hdr, err := a.zecRpcClient.GetBlockHeader(a.vtx.BlockHash)
 	if err != nil {
@@ -242,7 +256,7 @@ func (a *ZECShieldedSendActor) sendFromSaplingToTransparent(config *OpConfig) Op
 	anchorHeight := uint32(hdr.Height)
 
 	// raw bytes
-	rawHex, err := a.zecRpcClient.GetRawTransaction(a.txID)
+	rawHex, err := a.zecRpcClient.GetRawTransaction(a.shieldingTxID)
 	if err != nil {
 		a.Log().Error().Err(err).Msg("T→Z tx GetRawTransaction failed")
 		return OpResult{Continue: false}
@@ -362,6 +376,15 @@ func (a *ZECShieldedSendActor) sendFromSaplingToTransparent(config *OpConfig) Op
 
 // uses a.tDestAddr as destination transparent address
 func (a *ZECShieldedSendActor) sendFromOrchardToTransparent(config *OpConfig) OpResult {
+	if a.txID != "" {
+		_, err := a.ensureMined(a.txID)
+		if err != nil {
+			a.Log().Error().Err(err).Msg("O->T back tx ensureMined failed")
+			return OpResult{Continue: false}
+		}
+		return OpResult{Continue: true}
+	}
+
 	// Shielding tx should be already MINED (so we have a stable anchor)
 	hdr, err := a.zecRpcClient.GetBlockHeader(a.vtx.BlockHash)
 	if err != nil {
@@ -371,7 +394,7 @@ func (a *ZECShieldedSendActor) sendFromOrchardToTransparent(config *OpConfig) Op
 	anchorHeight := uint32(hdr.Height)
 
 	// raw bytes
-	rawHex, err := a.zecRpcClient.GetRawTransaction(a.txID)
+	rawHex, err := a.zecRpcClient.GetRawTransaction(a.shieldingTxID)
 	if err != nil {
 		a.Log().Error().Err(err).Msg("T→O tx GetRawTransaction failed")
 		return OpResult{Continue: false}

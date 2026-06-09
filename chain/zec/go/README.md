@@ -308,6 +308,9 @@ const (
     BranchIdHeartwood  BranchId = 4
     BranchIdCanopy     BranchId = 5
     BranchIdNu5        BranchId = 6
+    BranchIdNu6        BranchId = 7
+    BranchIdNu61       BranchId = 8
+    BranchIdNu62       BranchId = 9
 )
 
 // Zcash account representation including transparent and shielded receivers.

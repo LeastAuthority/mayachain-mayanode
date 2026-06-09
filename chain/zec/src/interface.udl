@@ -26,6 +26,7 @@ enum BranchId {
     "NU5",
     "NU6",
     "NU6_1",
+    "NU6_2",
 };
 
 enum ShieldedPool {

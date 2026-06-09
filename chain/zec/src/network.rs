@@ -1,7 +1,6 @@
 use std::fmt;
-use zcash_primitives::consensus::NetworkType;
 use zcash_protocol::{
-    consensus::{BlockHeight, MainNetwork, NetworkUpgrade, Parameters, TestNetwork},
+    consensus::{BlockHeight, MainNetwork, NetworkType, NetworkUpgrade, Parameters, TestNetwork},
     local_consensus::LocalNetwork,
 };
 
@@ -55,8 +54,9 @@ pub const REGTEST: LocalNetwork = LocalNetwork {
     blossom: Some(BlockHeight::from_u32(1)),
     heartwood: Some(BlockHeight::from_u32(1)),
     canopy: Some(BlockHeight::from_u32(1)),
-    // Regtest should match zebrad activation heights (NU5/NU6/NU6.1 enabled via config).
+    // Regtest should match zebrad activation heights (NU5/NU6/NU6.1/NU6.2 enabled via config).
     nu5: Some(BlockHeight::from_u32(2)),
     nu6: Some(BlockHeight::from_u32(3)),
     nu6_1: Some(BlockHeight::from_u32(4)),
+    nu6_2: Some(BlockHeight::from_u32(5)),
 };

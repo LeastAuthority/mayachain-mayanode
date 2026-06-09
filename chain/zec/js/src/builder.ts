@@ -140,7 +140,7 @@ export async function signTx(
   let buf = Buffer.alloc(20);
   buf.writeUInt32LE(0x80000005, 0);
   buf.writeUInt32LE(0x26a7270a, 4);
-  buf.writeUInt32LE(0x4dec4df0, 8);
+  buf.writeUInt32LE(0x5437f330, 8);
   buf.writeUInt32LE(0x00000000, 12);
   buf.writeUInt32LE(height, 16);
 
@@ -326,7 +326,7 @@ export async function signTx(
 
     const personal = Buffer.alloc(16);
     Buffer.from("ZcashTxHash_").copy(personal);
-    personal.writeUInt32LE(0x4dec4df0, 12);
+    personal.writeUInt32LE(0x5437f330, 12);
 
     h = blake2b(32, undefined, undefined, personal);
     h.update(buf);
@@ -373,7 +373,7 @@ export function finalizeTx(
   offset += 4;
   buf.writeUInt32LE(0x26a7270a, offset);
   offset += 4;
-  buf.writeUInt32LE(0x4dec4df0, offset);
+  buf.writeUInt32LE(0x5437f330, offset);
   offset += 4;
   buf.writeUInt32LE(0x00000000, offset);
   offset += 4;

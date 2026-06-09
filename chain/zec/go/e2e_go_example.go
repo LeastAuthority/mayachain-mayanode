@@ -524,7 +524,7 @@ func runSaplingFlow(rpc *ZcashRPC, acct *zec.ZecAccount, utxo ZcashUTXO, current
 		n.Rseed,
 		n.Zip212,
 		blocks,
-		zec.BranchIdNu61,
+		zec.BranchIdNu62,
 		nil, // let Rust verify/compute the anchor
 	)
 	if err != nil {
@@ -685,7 +685,7 @@ func runOrchardFlow(rpc *ZcashRPC, acct *zec.ZecAccount, utxo ZcashUTXO, current
 		n.Rho,
 		n.Cmx,
 		blocks,
-		zec.BranchIdNu61,
+		zec.BranchIdNu62,
 		nil,
 	)
 	if err != nil {

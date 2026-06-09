@@ -25,20 +25,18 @@ use sapling::{
     Rseed,
     NOTE_COMMITMENT_TREE_DEPTH,
 };
-use zcash_primitives::{
-    memo::MemoBytes,
-    transaction::{
-        builder::{BuildConfig, Builder as TxBuilder},
-        fees::zip317,
-        Transaction,
-    },
-    zip32::AccountId,
+use zcash_primitives::transaction::{
+    builder::{BuildConfig, Builder as TxBuilder},
+    fees::zip317,
+    Transaction,
 };
 use zcash_proofs::prover::LocalTxProver;
 use zcash_protocol::{
     consensus::{BlockHeight, BranchId as ZcashBranchId, Parameters},
+    memo::MemoBytes,
     value::Zatoshis,
 };
+use zip32::AccountId;
 use zcash_transparent::{address::TransparentAddress, builder::TransparentSigningSet};
 
 use crate::keys::BranchId;
